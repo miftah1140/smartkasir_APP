@@ -1,8 +1,10 @@
 // Mengimpor antarmuka Flutter dan SharedPreferences
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// Mengimpor halaman kelola karyawan untuk jalan pintas menu
+// Mengimpor halaman kelola karyawan dan pelanggan untuk jalan pintas menu
 import 'kelola_karyawan_page.dart';
+import 'kelola_pelanggan_page.dart';
+import '../helpers/database_helper.dart';
 
 // Halaman Pengaturan Profil Toko & Footer Struk Kasir
 class ProfilTokoPage extends StatefulWidget {
@@ -18,7 +20,6 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
   final _alamatController = TextEditingController();
   final _noWaController = TextEditingController();
   final _footerController = TextEditingController();
-  // Tantangan 3: Bidang Media Sosial / Instagram Toko di SharedPreferences
   final _igTokoController = TextEditingController();
 
   // Status visual tombol simpan
@@ -26,6 +27,9 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
 
   // Nama kasir aktif yang sedang bertugas
   String _activeCashierName = 'Belum Ditentukan';
+
+  // T3: Tantangan 3 - Counter Jumlah Pelanggan di Tab Toko
+  int _totalPelanggan = 0;
 
   @override
   void initState() {
@@ -43,9 +47,11 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
     super.dispose();
   }
 
-  // --- MEMBACA PENGATURAN TOKO DARI SHAREDPREFERENCES ---
+  // --- MEMBACA PENGATURAN TOKO DARI SHAREDPREFERENCES & JUMLAH PELANGGAN ---
   Future<void> _muatProfilToko() async {
     final prefs = await SharedPreferences.getInstance();
+    final count = await DatabaseHelper.instance.countPelanggan();
+
     setState(() {
       _namaTokoController.text =
           prefs.getString('nama_toko') ?? 'SmartKasir Poliban';
@@ -55,10 +61,11 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
           prefs.getString('no_wa') ?? '081234567890';
       _footerController.text = prefs.getString('footer_struk') ??
           'Terima Kasih Atas Kunjungan Anda! Barang yang sudah dibeli tidak dapat ditukar.';
-      // Tantangan 3: ig_toko
-      _igTokoController.text = prefs.getString('ig_toko') ?? '@smartkasir.poliban';
+      _igTokoController.text =
+          prefs.getString('ig_toko') ?? '@smartkasir.poliban';
       _activeCashierName =
           prefs.getString('active_cashier_name') ?? 'Belum Ditentukan';
+      _totalPelanggan = count;
     });
   }
 
@@ -70,7 +77,6 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
     await prefs.setString('alamat_toko', _alamatController.text.trim());
     await prefs.setString('no_wa', _noWaController.text.trim());
     await prefs.setString('footer_struk', _footerController.text.trim());
-    // Tantangan 3: Simpan nilai Instagram toko
     await prefs.setString('ig_toko', _igTokoController.text.trim());
 
     setState(() => _sedangMenyimpan = false);
@@ -162,6 +168,49 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
                 ],
               ),
             ),
+            const SizedBox(height: 12),
+
+            // MENU MANAJEMEN DATA PELANGGAN & MEMBER (MODUL M13)
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ListTile(
+                leading: const CircleAvatar(
+                  radius: 20,
+                  backgroundColor: Color(0xFF0D9488),
+                  child: Icon(Icons.people_alt, color: Colors.white, size: 20),
+                ),
+                title: const Text(
+                  'Data Pelanggan & Lokasi GPS',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+                // T3: Menampilkan subtitle dinamis jumlah member pelanggan
+                subtitle: Text(
+                  '$_totalPelanggan Member Pelanggan Terdaftar',
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+                trailing: const Icon(Icons.chevron_right, color: Color(0xFF1E3A8A)),
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const KelolaPelangganPage(),
+                    ),
+                  );
+                  _muatProfilToko();
+                },
+              ),
+            ),
             const SizedBox(height: 20),
 
             // FORM IDENTITAS USAHA (SHAREDPREFERENCES)
@@ -181,7 +230,9 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
               decoration: InputDecoration(
                 labelText: 'Nama Toko / Usaha',
                 prefixIcon: const Icon(Icons.store),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 filled: true,
                 fillColor: Colors.white,
               ),
@@ -195,7 +246,9 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
               decoration: InputDecoration(
                 labelText: 'Alamat Toko',
                 prefixIcon: const Icon(Icons.location_on_outlined),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 filled: true,
                 fillColor: Colors.white,
               ),
@@ -209,21 +262,25 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
               decoration: InputDecoration(
                 labelText: 'Nomor WhatsApp / Kontak Toko',
                 prefixIcon: const Icon(Icons.phone_outlined),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 filled: true,
                 fillColor: Colors.white,
               ),
             ),
             const SizedBox(height: 14),
 
-            // 4. INSTAGRAM TOKO (Tantangan 3)
+            // 4. INSTAGRAM TOKO
             TextFormField(
               controller: _igTokoController,
               decoration: InputDecoration(
                 labelText: 'Akun Instagram Toko (@nama_toko)',
                 hintText: 'Contoh: @smartkasir.id',
                 prefixIcon: const Icon(Icons.camera_alt_outlined),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 filled: true,
                 fillColor: Colors.white,
               ),
@@ -238,7 +295,9 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
                 labelText: 'Catatan Kaki Struk (Footer Nota)',
                 hintText: 'Contoh: Terima kasih atas kunjungan Anda!',
                 prefixIcon: const Icon(Icons.receipt_outlined),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 filled: true,
                 fillColor: Colors.white,
               ),
