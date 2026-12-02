@@ -1,6 +1,7 @@
 // Mengimpor antarmuka Flutter dan SharedPreferences
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 // Mengimpor halaman kelola karyawan dan pelanggan untuk jalan pintas menu
 import 'kelola_karyawan_page.dart';
 import 'kelola_pelanggan_page.dart';
@@ -55,12 +56,11 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
     setState(() {
       _namaTokoController.text =
           prefs.getString('nama_toko') ?? 'SmartKasir Poliban';
-      _alamatController.text = prefs.getString('alamat_toko') ??
+      _alamatController.text =
+          prefs.getString('alamat_toko') ??
           'Jl. Brigjend H. Hasan Basry, Banjarmasin';
-      _noWaController.text =
-          prefs.getString('no_wa') ?? '081234567890';
-      _footerController.text = prefs.getString('footer_struk') ??
-          'Terima Kasih Atas Kunjungan Anda! Barang yang sudah dibeli tidak dapat ditukar.';
+      _noWaController.text = prefs.getString('no_wa') ?? '081234567890';
+      _footerController.text = prefs.getString('footer_struk') ?? 'Terima Kasih Atas Kunjungan Anda! Barang yang sudah dibeli tidak dapat ditukar.';
       _igTokoController.text =
           prefs.getString('ig_toko') ?? '@smartkasir.poliban';
       _activeCashierName =
@@ -127,7 +127,11 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
                   const CircleAvatar(
                     radius: 24,
                     backgroundColor: Color(0xFF1E3A8A),
-                    child: Icon(Icons.storefront, color: Colors.white, size: 26),
+                    child: Icon(
+                      Icons.storefront,
+                      color: Colors.white,
+                      size: 26,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -199,7 +203,10 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
                   '$_totalPelanggan Member Pelanggan Terdaftar',
                   style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
-                trailing: const Icon(Icons.chevron_right, color: Color(0xFF1E3A8A)),
+                trailing: const Icon(
+                  Icons.chevron_right,
+                  color: Color(0xFF1E3A8A),
+                ),
                 onTap: () async {
                   await Navigator.push(
                     context,
