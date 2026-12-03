@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/database_helper.dart';
 import '../helpers/receipt_pdf_helper.dart';
+import '../helpers/thermal_receipt_helper.dart';
 import '../models/produk.dart';
 import '../models/pelanggan.dart';
 import '../models/cart_item.dart';
@@ -1313,7 +1314,23 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
           ),
         ),
         actions: [
-          // Live Tweak 3: Cetak / Ekspor Struk Thermal PDF
+          // [BARU MINGGU 15]: Tombol Preview & Cetak Struk Thermal 58mm (ESC/POS)
+          OutlinedButton.icon(
+            icon: const Icon(Icons.print_outlined, size: 18),
+            label: const Text('Struk Thermal 58mm'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF1E3A8A),
+              side: const BorderSide(color: Color(0xFF1E3A8A)),
+            ),
+            onPressed: () {
+              ThermalReceiptHelper.showThermalPreviewDialog(
+                context,
+                transaksi: trx,
+                details: details,
+              );
+            },
+          ),
+          // Live Tweak 3 M14: Cetak / Ekspor Struk Thermal PDF
           OutlinedButton.icon(
             onPressed: () async {
               await ReceiptPdfHelper.cetakStrukThermal(
@@ -1322,8 +1339,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                 diskonMember: diskonMember,
               );
             },
-            icon: const Icon(Icons.print_outlined, size: 18),
-            label: const Text('Cetak / PDF'),
+            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+            label: const Text('PDF'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(

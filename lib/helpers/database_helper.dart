@@ -446,6 +446,44 @@ class DatabaseHelper {
     return 'INV-$dateCode-$counterStr';
   }
 
+  // [BARU MINGGU 15]: Kueri agregasi analitik Top Produk Terlaris dari tabel detail_transaksi
+  // Live Tweak 1 M15: Filter Top Produk Terlaris Hari Ini menggunakan klausa WHERE tanggal_transaksi
+  Future<List<Map<String, dynamic>>> getTopProdukTerlaris({
+    int limit = 5,
+    bool hariIniSaja = true,
+  }) async {
+    final db = await instance.database;
+    if (hariIniSaja) {
+      final now = DateTime.now();
+      final todayPrefix =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      return await db.rawQuery('''
+        SELECT 
+          dt.id_produk,
+          dt.nama_produk,
+          COALESCE(SUM(dt.jumlah_qty), 0) AS total_qty,
+          COALESCE(SUM(dt.subtotal), 0) AS total_omzet
+        FROM detail_transaksi dt
+        INNER JOIN transaksi t ON dt.id_transaksi = t.id
+        WHERE t.tanggal_transaksi LIKE ?
+        GROUP BY dt.id_produk, dt.nama_produk
+        ORDER BY total_qty DESC, total_omzet DESC
+        LIMIT ?
+      ''', ['$todayPrefix%', limit]);
+    }
+    return await db.rawQuery('''
+      SELECT 
+        id_produk,
+        nama_produk,
+        COALESCE(SUM(jumlah_qty), 0) AS total_qty,
+        COALESCE(SUM(subtotal), 0) AS total_omzet
+      FROM detail_transaksi
+      GROUP BY id_produk, nama_produk
+      ORDER BY total_qty DESC, total_omzet DESC
+      LIMIT ?
+    ''', [limit]);
+  }
+
   // ==========================================
   // METODE CRUD: TABEL PRODUK (DARI MINGGU 11)
   // ==========================================
